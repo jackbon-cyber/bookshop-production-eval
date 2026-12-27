@@ -1,0 +1,73 @@
+# 单机可运维编排：固定单 worker，避免进程内状态（InMemorySaver / 限流 / 本地向量）分裂。
+# 生产上线前必须设置 APP_SECRET_KEY、DB_PASSWORD 与 ALLOWED_ORIGINS。
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-recommendation_system}
+      MYSQL_USER: ${DB_USER:-bookshop}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./recommendation_system.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_ENGINE: tortoise.backends.mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-recommendation_system}
+      DB_USER: ${DB_USER:-bookshop}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_AUTO_INIT: "0"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be >=32 random chars}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+      SERVER_HOST: ${SERVER_HOST:-http://localhost:8080}
+      SERVER_HOST_BIND: 0.0.0.0
+      SERVER_PORT: "9090"
+      UVICORN_WORKERS: "1"
+      COVER_SOURCES: ${COVER_SOURCES:-none}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+      LLM_CHAT_MODEL: ${LLM_CHAT_MODEL:-deepseek-chat}
+      LLM_REQUEST_BUDGET_SEC: ${LLM_REQUEST_BUDGET_SEC:-120}
+      LLM_MAX_CONCURRENCY: ${LLM_MAX_CONCURRENCY:-4}
+      TZ: Asia/Shanghai
+    volumes:
+      - app_data:/app/data
+      - app_files:/app/files
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9090/healthz/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    # 单实例约束：不得 deploy.replicas > 1，UVICORN_WORKERS 必须为 1
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  mysql_data:
+  app_data:
+  app_files:

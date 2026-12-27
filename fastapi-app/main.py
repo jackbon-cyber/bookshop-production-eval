@@ -18,13 +18,10 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from tortoise.contrib.fastapi import register_tortoise  # noqa: E402
 
 from common.exception import register_exception_handlers  # noqa: E402
+from common.logging_setup import RequestIdMiddleware, setup_logging  # noqa: E402
 from common.response import ok  # noqa: E402
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)-7s | %(name)-22s | %(message)s",
-    datefmt="%H:%M:%S",
-)
+setup_logging()
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("bookshop.main")
 
@@ -39,6 +36,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+app.add_middleware(RequestIdMiddleware)
 app.add_middleware(
     CORSMiddleware,
     # 安全修复 DEF-011：不再 allow_origins=["*"] + allow_credentials=True。
@@ -46,7 +44,7 @@ app.add_middleware(
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "token", "X-Visitor-Id"],
+    allow_headers=["Content-Type", "token", "X-Visitor-Id", "X-Request-Id"],
     expose_headers=["Content-Length"],
 )
 
@@ -126,6 +124,14 @@ async def _warmup():
             logger.info("口令摘要迁移完成：%s", migrated)
     except Exception as exc:
         logger.error("口令摘要迁移失败（不会阻断启动）：%s", exc)
+
+    if settings.UVICORN_WORKERS > 1:
+        logger.error(
+            "检测到 UVICORN_WORKERS=%s：当前架构的短期记忆(InMemorySaver)、登录限流、"
+            "向量索引与上传文件均为进程内状态，多 worker 会导致状态不一致。"
+            "请保持 workers=1，待 Redis/外部向量库/对象存储改造后再扩容。",
+            settings.UVICORN_WORKERS,
+        )
 
     config = await llm.load_config(force=True)
     logger.info(

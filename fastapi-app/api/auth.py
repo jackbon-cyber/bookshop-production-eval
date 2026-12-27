@@ -4,17 +4,18 @@ import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel
 
 import settings
 from common import ratelimit
-from common.deps import current_user
+from common.deps import current_user, require_login, resolve_token
 from common.exception import AuthError, BizError
 from common.response import ok
+from common.revocation import revoke_principal, revoke_token
 from common.security import (
     check_password_policy, create_token, hash_password, needs_hash_upgrade, verify_password,
 )
 from models import Admin, User
+from common.validation import LoginBody, PasswordBody, RegisterBody
 
 logger = logging.getLogger("bookshop.auth")
 
@@ -32,24 +33,6 @@ def _throttle_guard(key: str):
 def _throttle_fail(key: str, username: str, ip: str):
     left = ratelimit.record_failure(key)
     logger.warning("login failed: username=%s ip=%s remain=%s", username, ip, left)
-
-
-class LoginBody(BaseModel):
-    username: str
-    password: str
-    role: str = ""
-
-
-class RegisterBody(BaseModel):
-    username: str
-    password: str
-    nickname: str = ""
-    phone: str = ""
-
-
-class PasswordBody(BaseModel):
-    oldPassword: str
-    newPassword: str
 
 
 async def _login_admin(username: str, password: str):
@@ -156,8 +139,15 @@ async def _register_reader(body: RegisterBody) -> dict:
     }
 
 
+@router.post("/logout")
+async def logout(me: dict = Depends(require_login), payload=Depends(resolve_token)):
+    """吊销当前 token；只能吊销调用者自己的凭证"""
+    await revoke_token(payload)
+    return ok({"revoked": True}, "已退出登录")
+
+
 @router.put("/updatePassword")
-async def update_password(body: PasswordBody, me=Depends(current_user)):
+async def update_password(body: PasswordBody, me=Depends(current_user), payload=Depends(resolve_token)):
     if not me:
         raise AuthError()
     check_password_policy(body.newPassword, "新密码")
@@ -171,6 +161,7 @@ async def update_password(body: PasswordBody, me=Depends(current_user)):
         admin.password = hash_password(body.newPassword)
         admin.updateTime = datetime.now()
         await admin.save()
+        await revoke_principal("admin", admin.id)
         return ok(None, "密码已更新")
     user = await User.filter(id=me["id"]).first()
     if not user or not verify_password(body.oldPassword, user.password or ""):
@@ -178,4 +169,5 @@ async def update_password(body: PasswordBody, me=Depends(current_user)):
     user.password = hash_password(body.newPassword)
     user.updateTime = datetime.now()
     await user.save()
+    await revoke_principal("reader", user.id)
     return ok(None, "密码已更新")

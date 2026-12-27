@@ -79,7 +79,7 @@ def create_token(user_id: int, role: str = "reader", days: int = None) -> str:
     """签发 token。安全修复 DEF-010：role 直接进入签名载荷，下游不得只用 userId 定位记录。"""
     days = days or settings.TOKEN_TTL_DAYS
     exp = int(time.time()) + days * 86400
-    payload = f"{user_id}{_TOKEN_SEP}{role}{_TOKEN_SEP}{exp}{_TOKEN_SEP}{secrets.token_hex(4)}"
+    payload = f"{user_id}{_TOKEN_SEP}{role}{_TOKEN_SEP}{exp}{_TOKEN_SEP}{secrets.token_hex(4)}{_TOKEN_SEP}{int(time.time())}"
     body = base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
     sig = _sign(body)
     return f"{body}{_TOKEN_SEP}{sig}"
@@ -98,10 +98,10 @@ def parse_token(token: str):
     try:
         pad = "=" * (-len(body) % 4)
         payload = base64.urlsafe_b64decode(body + pad).decode()
-        user_id, role, exp, _nonce = payload.split(_TOKEN_SEP)
+        user_id, role, exp, _nonce, iat = payload.split(_TOKEN_SEP)
         if int(exp) < time.time():
             return None
-        return {"userId": int(user_id), "role": role, "exp": int(exp)}
+        return {"userId": int(user_id), "role": role, "exp": int(exp), "_nonce": _nonce, "iat": int(iat)}
     except Exception:
         return None
 

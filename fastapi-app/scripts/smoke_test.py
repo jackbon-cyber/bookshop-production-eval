@@ -172,7 +172,7 @@ def main():
     check("公告列表", len(g(notices, "data", [])) >= 5, "n=%d" % len(g(notices, "data", [])))
     npage = call("GET", "/notice/selectPage", at, params={"pageNum": 1, "pageSize": 3})
     check("公告分页", len(g(npage, "data/list", [])) == 3, "total=%s" % g(npage, "data/total"))
-    add = call("POST", "/notice/add", at, json={"title": "冒烟测试公告", "content": "内容", "type": "通知", "top": 0})
+    add = call("POST", "/notice/add", at, json={"title": "冒烟测试公告", "content": "内容", "type": "公告", "top": 0})
     nid = g(add, "data/id")
     check("新增公告", add.get("code") == "200" and nid)
     check("更新公告", call("PUT", "/notice/update", at, json={"id": nid, "title": "冒烟公告-改"}).get("code") == "200")

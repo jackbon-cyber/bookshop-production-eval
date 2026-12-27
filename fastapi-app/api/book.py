@@ -13,6 +13,7 @@ from common.exception import BizError
 from common.response import ok, page
 from common.cover import COVER_JOB, fetch_covers_for, fetch_real_cover, generate_cover
 from common.utils import abs_url, clean_text, clamp_float, need_number, split_tags
+from common.validation import BookWriteBody
 from models import Book, Shelf
 
 logger = logging.getLogger("bookshop.book")
@@ -173,8 +174,8 @@ async def detail(book_id: int, me=Depends(current_user)):
 
 
 @router.post("/add")
-async def add(book: dict, _: dict = Depends(require_admin)):
-    cleaned = _clean_book(book)
+async def add(book: BookWriteBody, _: dict = Depends(require_admin)):
+    cleaned = _clean_book(book.model_dump())
     title = cleaned.get("title") or ""
     if not title.strip():
         raise BizError("书名不能为空", "400")
@@ -194,11 +195,11 @@ async def add(book: dict, _: dict = Depends(require_admin)):
 
 
 @router.put("/update")
-async def update(book: dict, _: dict = Depends(require_admin)):
-    row = await Book.filter(id=need_number(book.get("id") or 0, "图书ID", integer=True, default=0)).first()
+async def update(book: BookWriteBody, _: dict = Depends(require_admin)):
+    row = await Book.filter(id=need_number(book.id or 0, "图书ID", integer=True, default=0)).first()
     if not row:
         raise BizError("图书不存在", "404")
-    for field, value in _clean_book(book).items():
+    for field, value in _clean_book(book.model_dump(exclude_unset=True)).items():
         setattr(row, field, value)
     row.updateTime = datetime.now()
     await row.save()

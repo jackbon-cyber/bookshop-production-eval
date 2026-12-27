@@ -9,6 +9,7 @@ from common.deps import require_admin
 from common.exception import BizError
 from common.response import ok, page
 from common.utils import clean_text, need_id, need_number
+from common.validation import NoticeBody
 from models import Notice
 
 logger = logging.getLogger("bookshop.notice")
@@ -87,15 +88,15 @@ async def detail(notice_id: int):
 
 
 @router.post("/add")
-async def add(body: dict, me=Depends(require_admin)):
-    data = _clean_text_fields(body)
+async def add(body: NoticeBody, me=Depends(require_admin)):
+    data = _clean_text_fields(body.model_dump())
     if not (data.get("title") or "").strip():
         raise BizError("标题不能为空", "400")
     now = datetime.now()
     row = await Notice.create(
         title=data["title"], content=data.get("content") or "",
-        type=data.get("type") or NOTICE_TYPES[0], top=data.get("top", 0),
-        status=data.get("status", 1), views=0,
+        type=data.get("type") or NOTICE_TYPES[0], top=data.get("top") if data.get("top") is not None else 0,
+        status=data.get("status") if data.get("status") is not None else 1, views=0,
         # 发布人不接受前端传值，避免伪造（安全修复 DEF-030 同类项）
         publisher=me["username"], createTime=now, updateTime=now,
     )
@@ -103,11 +104,12 @@ async def add(body: dict, me=Depends(require_admin)):
 
 
 @router.put("/update")
-async def update(body: dict, _: dict = Depends(require_admin)):
-    row = await Notice.filter(id=need_id(body.get("id"), "公告ID")).first()
+async def update(body: NoticeBody, _: dict = Depends(require_admin)):
+    payload = body.model_dump(exclude_unset=True)
+    row = await Notice.filter(id=need_id(body.id or payload.get("id"), "公告ID")).first()
     if not row:
         raise BizError("公告不存在", "404")
-    data = _clean_text_fields(body)
+    data = _clean_text_fields(payload)
     data.pop("publisher", None)
     if not (data.get("title") or row.title).strip():
         raise BizError("标题不能为空", "400")

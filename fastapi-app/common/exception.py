@@ -35,10 +35,13 @@ def register_exception_handlers(app: FastAPI):
 
     @app.exception_handler(RequestValidationError)
     async def _valid_error(_: Request, exc: RequestValidationError):
+        # 契约收口：把 Pydantic 英文报错统一翻译成业务 400 中文提示，
+        # 保持既有 {"code","msg","data"} 响应体不变。
         try:
             first = exc.errors()[0]
             loc = ".".join(str(x) for x in first.get("loc", []) if x != "body")
-            msg = f"参数校验失败: {loc} {first.get('msg', '')}".strip()
+            detail = "字段缺失或类型错误" if first.get("type") == "missing" else "字段值不合法"
+            msg = f"参数校验失败: {loc} {detail}" if loc else "参数校验失败"
         except Exception:
             msg = "参数校验失败"
         return JSONResponse(status_code=200, content=fail(msg, PARAM_ERROR))

@@ -248,3 +248,18 @@ class PromptTemplate(Model):
 
     class Meta:
         table = "prompt_template"
+
+
+class TokenRevocation(Model):
+    """已吊销 token 的 nonce 记录，按 (role, user_id) 支持批量吊销。"""
+
+    id = fields.IntField(pk=True)
+    token_nonce = fields.CharField(max_length=32, unique=True)
+    role = fields.CharField(max_length=16)
+    user_id = fields.IntField()
+    expires_at = fields.IntField()
+    created_at = fields.DatetimeField(auto_now_add=True)
+
+    class Meta:
+        table = "token_revocation"
+        indexes = ("role", "user_id")

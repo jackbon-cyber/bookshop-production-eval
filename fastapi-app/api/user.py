@@ -13,6 +13,7 @@ from agent import memory
 from common.deps import current_user, require_admin, require_reader
 from common.exception import AuthError, BizError
 from common.response import ok, page
+from common.revocation import revoke_principal
 from common.security import check_password_policy, hash_password, verify_password
 from common.utils import abs_url, clean_text, need_number
 from models import Book, ChatMessage, MemoryRecord, PlanTask, ReadingPlan, Shelf, User
@@ -137,6 +138,7 @@ async def change_password(body: PasswordBody, me=Depends(require_reader)):
     user.password = hash_password(body.newPassword)
     user.updateTime = datetime.now()
     await user.save()
+    await revoke_principal("reader", user.id)
     return ok(None, "密码已更新")
 
 
@@ -202,6 +204,8 @@ async def update_user(body: dict, _: dict = Depends(require_admin)):
         user.password = hash_password(body["password"])
     user.updateTime = datetime.now()
     await user.save()
+    if body.get("password") or (body.get("status") is not None and user.status != 1):
+        await revoke_principal("reader", user.id)
     return ok(_brief(user), "已更新")
 
 
@@ -213,6 +217,8 @@ async def toggle_status(user_id: int, status: int = Query(1, ge=0, le=2), _: dic
     user.status = 1 if status == 1 else 2
     user.updateTime = datetime.now()
     await user.save()
+    if user.status != 1:
+        await revoke_principal("reader", user.id)
     return ok(None, "已启用" if user.status == 1 else "已停用")
 
 
@@ -338,6 +344,8 @@ async def admin_update(body: dict, me=Depends(require_admin)):
         admin.password = hash_password(body["password"])
     admin.updateTime = datetime.now()
     await admin.save()
+    if body.get("password") or (body.get("status") is not None and admin.status != 1):
+        await revoke_principal("admin", admin.id)
     return ok(None, "已更新管理员")
 
 

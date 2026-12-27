@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fastapi-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install locked dependencies
+        run: pip install -r requirements.lock
+      - name: Compile check
+        run: python -m compileall -q .
+      - name: Unit and integration tests
+        env:
+          APP_SECRET_KEY: ci-only-secret-key-not-for-production-000000
+          DB_ENGINE: tortoise.backends.sqlite
+          DB_NAME: data/ci.sqlite3
+          COVER_SOURCES: none
+        run: pytest -q
+      - name: Alembic migration check
+        env:
+          APP_SECRET_KEY: ci-only-secret-key-not-for-production-000000
+          DB_ENGINE: tortoise.backends.sqlite
+          DB_NAME: data/ci.sqlite3
+        run: alembic upgrade head && alembic current
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: vue/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build

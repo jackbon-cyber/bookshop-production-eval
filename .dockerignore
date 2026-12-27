@@ -1,0 +1,18 @@
+# 凭据与本地运行时产物绝不能进入构建上下文
+.env
+.env.*
+!.env.example
+**/.venv*/
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.py[cod]
+*.log
+.git/
+.gitignore
+fastapi-app/data/
+fastapi-app/files/cover/
+fastapi-app/files/image/
+docs/testing/testdata/
+docs/testing/shots/
+openspec/

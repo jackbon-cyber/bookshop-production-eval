@@ -69,6 +69,9 @@ else:
 SERVER_HOST = _env("SERVER_HOST", "http://127.0.0.1:9090")
 SERVER_PORT = _env_int("SERVER_PORT", 9090)
 SERVER_HOST_BIND = _env("SERVER_HOST_BIND", "127.0.0.1")
+# 单实例刚性约束：InMemorySaver / 进程内限流 / 本地向量与文件目录均绑定单进程。
+UVICORN_WORKERS = _env_int("UVICORN_WORKERS", 1)
+SINGLE_INSTANCE_ONLY = True
 
 # ---------------------------------------------------------------- 大模型
 LLM_API_KEY = _env("LLM_API_KEY", "")
@@ -102,10 +105,8 @@ MAX_IMAGE_MB = _env_int("MAX_IMAGE_MB", 8)
 MEDIA_URL_TTL_SEC = _env_int("MEDIA_URL_TTL_SEC", 604800)
 COVER_SOURCES = [
     s.strip()
-    for s in _env(
-        "COVER_SOURCES", "douban,openlibrary-isbn,openlibrary-search,google"
-    ).split(",")
-    if s.strip() and s.strip().lower() not in ("none", "off")  # 设为 none 可完全关闭联网抓封面
+    for s in _env("COVER_SOURCES", "none").split(",")
+    if s.strip() and s.strip().lower() not in ("none", "off")  # 生产默认关闭联网抓封面
 ]
 COVER_FETCH_LIMIT = _env_int("COVER_FETCH_LIMIT", 200)
 COVER_FETCH_CONCURRENCY = _env_int("COVER_FETCH_CONCURRENCY", 3)
@@ -124,7 +125,17 @@ _APP_SECRET_PLACEHOLDERS = {
 }
 _secret_raw = _env("APP_SECRET_KEY", "")
 APP_SECRET_IS_EPHEMERAL = _secret_raw.strip().lower() in _APP_SECRET_PLACEHOLDERS
+# 生产 fail-fast：非 SQLite 演示模式下禁止随机临时密钥，避免多实例互不认账与重启全员失效。
+if APP_SECRET_IS_EPHEMERAL and not DB_IS_SQLITE:
+    raise RuntimeError(
+        "APP_SECRET_KEY 未配置或仍为占位值：生产模式拒绝启动。"
+        "请设置 ≥32 位随机串（例如 openssl rand -base64 32）。"
+    )
 APP_SECRET_KEY = _secret_raw if not APP_SECRET_IS_EPHEMERAL else secrets.token_urlsafe(32)
+# 演示环境专用密钥（仅 run_demo.ps1 显式注入，绝不可用于生产）
+DEMO_SECRET_KEY = "demo-only-secret-key-not-for-production-2026"
+if APP_SECRET_KEY == DEMO_SECRET_KEY and not DB_IS_SQLITE:
+    raise RuntimeError("演示密钥不得用于 MySQL 生产模式")
 TOKEN_TTL_DAYS = _env_int("TOKEN_TTL_DAYS", 7)
 PBKDF2_ITERATIONS = _env_int("PBKDF2_ITERATIONS", 120000)
 MIN_PASSWORD_LEN = _env_int("MIN_PASSWORD_LEN", 6)
@@ -151,6 +162,9 @@ ALLOWED_ORIGINS = [
 AGENT_MAX_ROUNDS = _env_int("AGENT_MAX_ROUNDS", 6)
 AGENT_HISTORY_ROUNDS = _env_int("AGENT_HISTORY_ROUNDS", 6)
 AGENT_ENABLE_LLM_RERANK = _env("AGENT_ENABLE_LLM_RERANK", "1") == "1"
+# 请求预算与并发上限：防止单次 Agent 编排无限占用资源
+LLM_REQUEST_BUDGET_SEC = _env_int("LLM_REQUEST_BUDGET_SEC", 120)
+LLM_MAX_CONCURRENCY = _env_int("LLM_MAX_CONCURRENCY", 4)
 
 # 阅读计划规则：约 1 页 / 分钟，天数 clamp [1, 60]
 PLAN_PAGES_PER_MINUTE = _env_float("PLAN_PAGES_PER_MINUTE", 1.0)

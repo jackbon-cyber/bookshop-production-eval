@@ -6,15 +6,19 @@ from typing import Optional
 from fastapi import Depends, Header, Query
 
 from common.exception import AuthError
+from common.revocation import is_revoked
 from common.security import parse_token
 from models import Admin, User
 
 
 async def resolve_token(token: Optional[str] = Header(default=None, alias="token")):
-    """解析 token，不抛异常；返回 (role, payload) 或 None"""
+    """解析 token 并检查吊销状态，不抛异常；返回 payload 或 None"""
     if not token:
         return None
-    return parse_token(token)
+    payload = parse_token(token)
+    if not payload or await is_revoked(payload):
+        return None
+    return payload
 
 
 async def current_user(payload=Depends(resolve_token)) -> Optional[dict]:
