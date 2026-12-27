@@ -1,0 +1,364 @@
+[
+  {
+    "id": "BASE",
+    "desc": "admin/reader 登录可用（DEF-002 摘要化后仍可登录）",
+    "pass": true,
+    "evidence": {
+      "adminHttp": 200,
+      "readerHttp": 200,
+      "msg": "ok"
+    }
+  },
+  {
+    "id": "DEF-001a",
+    "desc": "仓库示例密钥离线伪造的 admin token 被拒",
+    "pass": true,
+    "evidence": {
+      "code": "401",
+      "msg": "登录已失效，请重新登录"
+    }
+  },
+  {
+    "id": "DEF-001b",
+    "desc": ".env.example 占位密钥伪造的 token 被拒",
+    "pass": true,
+    "evidence": {
+      "code": "401",
+      "msg": "登录已失效，请重新登录"
+    }
+  },
+  {
+    "id": "DEF-001c",
+    "desc": "服务端自签 token 正常放行",
+    "pass": true,
+    "evidence": {
+      "username": "admin"
+    }
+  },
+  {
+    "id": "DEF-002a",
+    "desc": "库内不再有明文口令",
+    "pass": true,
+    "evidence": {
+      "非 pbkdf2 行数": 0
+    }
+  },
+  {
+    "id": "DEF-002b",
+    "desc": "新增管理员不再回落默认口令 admin",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "管理员密码至少 6 位"
+    }
+  },
+  {
+    "id": "DEF-004",
+    "desc": "/agent/logs/all 匿名不可拉链路",
+    "pass": true,
+    "evidence": {
+      "runId": "c8fb540393274fd2",
+      "code": "401",
+      "msg": "需要管理员权限"
+    }
+  },
+  {
+    "id": "DEF-004b",
+    "desc": "/agent/logs/all 管理员可按 runId 拉全链路",
+    "pass": true,
+    "evidence": {
+      "runId": "c8fb540393274fd2",
+      "code": "200",
+      "节点数": 6,
+      "节点": [
+        "supervisor",
+        "multimodal",
+        "supervisor",
+        "retriever",
+        "supervisor",
+        "reviewer"
+      ]
+    }
+  },
+  {
+    "id": "DEF-039",
+    "desc": "/chat/trend 匿名被拒",
+    "pass": true,
+    "evidence": {
+      "code": "401",
+      "msg": "需要管理员权限"
+    }
+  },
+  {
+    "id": "DEF-039b",
+    "desc": "/chat/trend 管理员返回整段日期",
+    "pass": true,
+    "evidence": {
+      "天数": 7
+    }
+  },
+  {
+    "id": "DEF-012c",
+    "desc": "/book/vector/stats 不再匿名可见",
+    "pass": true,
+    "evidence": {
+      "code": "401"
+    }
+  },
+  {
+    "id": "DEF-003",
+    "desc": "游客 A 能读到自己，游客 B / 匿名读不到（会话按 X-Visitor-Id 隔离）",
+    "pass": true,
+    "evidence": {
+      "A命中": true,
+      "B串号": false,
+      "匿名串号": false,
+      "askMs": 1258
+    }
+  },
+  {
+    "id": "DEF-006a",
+    "desc": "越界评分/进度被 400 拒收",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "评分不能大于 5"
+    }
+  },
+  {
+    "id": "DEF-008",
+    "desc": "非法 bookId 走 400 而不是 500/Python 文本",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "图书ID不合法"
+    }
+  },
+  {
+    "id": "DEF-006b",
+    "desc": "book#3 基线已恢复为合法区间（原 51.75）",
+    "pass": true,
+    "evidence": {
+      "rating": 4.4,
+      "ratingCount": 2780
+    }
+  },
+  {
+    "id": "DEF-006c",
+    "desc": "图书详情输出 rating/userRating/userRatingCount 三口径",
+    "pass": true,
+    "evidence": {
+      "rating": 4.4,
+      "ratingCount": 2781,
+      "userRating": 4.5,
+      "userRatingCount": 1
+    }
+  },
+  {
+    "id": "DEF-030",
+    "desc": "短评含 HTML/超长被拒或清洗，库里不留标签",
+    "pass": true,
+    "evidence": {
+      "saveCode": "200",
+      "saveMsg": "已保存到书架",
+      "入库长度": 120,
+      "入库值": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "id": "DEF-005",
+    "desc": "书架关键词过滤在分页前，total 与列表一致",
+    "pass": true,
+    "evidence": {
+      "total": 8,
+      "本页": 3,
+      "pages": 3
+    }
+  },
+  {
+    "id": "DEF-005b",
+    "desc": "带关键词时 total==命中数 且不超过 pageSize",
+    "pass": true,
+    "evidence": {
+      "total": 1,
+      "本页": 1
+    }
+  },
+  {
+    "id": "DEF-022",
+    "desc": "书架 KPI 由后端全量口径返回（total/avgRating/avgProgress/ratedCount）",
+    "pass": true,
+    "evidence": {
+      "total": 8,
+      "avgRating": 4.59,
+      "avgProgress": 58,
+      "ratedCount": 7
+    }
+  },
+  {
+    "id": "DEF-010",
+    "desc": "admin token 不能当读者身份用书架接口",
+    "pass": true,
+    "evidence": {
+      "code": "401",
+      "msg": "该功能需要读者账号，管理员账号为只读预览"
+    }
+  },
+  {
+    "id": "DEF-017",
+    "desc": "/settings 暴露校验阈值供前端对齐",
+    "pass": true,
+    "evidence": {
+      "minUsernameLen": 3,
+      "minPasswordLen": 6,
+      "planMaxDays": 60,
+      "agentTimeout": null
+    }
+  },
+  {
+    "id": "公告口径",
+    "desc": "/notice/types 可作为唯一枚举源，非法类型被拒、合法类型可入库",
+    "pass": true,
+    "evidence": {
+      "types": [
+        "公告",
+        "功能",
+        "活动",
+        "运维",
+        "系统",
+        "维护"
+      ],
+      "合法": "200",
+      "非法": "400",
+      "msg": "公告类型只能是 公告/功能/活动/运维/系统/维护"
+    }
+  },
+  {
+    "id": "DEF-011",
+    "desc": "白名单外的 Origin 不返回 allow-origin/credentials",
+    "pass": true,
+    "evidence": {
+      "evil": null
+    }
+  },
+  {
+    "id": "DEF-011b",
+    "desc": "白名单内 Origin 精确回显并允许携带凭证",
+    "pass": true,
+    "evidence": {
+      "origin": "http://localhost:5173",
+      "credentials": null
+    }
+  },
+  {
+    "id": "DEF-012",
+    "desc": "上传图目录不走静态挂载（无签名取不到原图）",
+    "pass": true,
+    "evidence": {
+      "path": "image/20261227/113622_4b8edfc7.jpg",
+      "http": 200,
+      "code": "403"
+    }
+  },
+  {
+    "id": "DEF-026",
+    "desc": "未知路径返回统一响应体而非 FastAPI 默认 404 JSON",
+    "pass": true,
+    "evidence": {
+      "http": 404,
+      "body": "{\"code\":\"404\",\"msg\":\"接口不存在\",\"data\":null}"
+    }
+  },
+  {
+    "id": "DEF-026b",
+    "desc": "非法路径参数被 400/404 收口且带 msg",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "参数校验失败: path.book_id Input should be a valid integer, unable to parse string as an integer"
+    }
+  },
+  {
+    "id": "DEF-013",
+    "desc": "plan.totalMinutes == Σtask.minutes",
+    "pass": true,
+    "evidence": {
+      "planId": 3,
+      "totalMinutes": 560,
+      "任务数和": 560,
+      "任务数": 28,
+      "days字段": 14,
+      "taskCount": 28,
+      "generateCode": "200",
+      "generateMsg": "ok"
+    }
+  },
+  {
+    "id": "DEF-029",
+    "desc": "改密走统一强度策略（1 位新密码被拒）",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "新密码至少 6 位"
+    }
+  },
+  {
+    "id": "DEF-029b",
+    "desc": "新增读者弱口令被拒",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "密码至少 6 位"
+    }
+  },
+  {
+    "id": "DEF-028",
+    "desc": "同一账号连续失败后从 401 递进到限流 429",
+    "pass": true,
+    "evidence": {
+      "codes": [
+        "401",
+        "401",
+        "401",
+        "401",
+        "401",
+        "429"
+      ]
+    }
+  },
+  {
+    "id": "DEF-027",
+    "desc": "/multimodal/upload 报错不回显服务器绝对路径",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "参数校验失败: file Field required"
+    }
+  },
+  {
+    "id": "DEF-035",
+    "desc": "回答给出的推荐卡片数 == 用户请求的本数",
+    "pass": true,
+    "evidence": {
+      "intent": "recommend",
+      "要": 3,
+      "卡片数": 3,
+      "书目": [
+        "沙丘",
+        "资治通鉴（精选本）",
+        "三体"
+      ],
+      "costMs": 3913,
+      "节点数": 6,
+      "answerHead": "**图书推荐** · 共 5 个节点协作完成\n\n### 🧭 你的阅读画像\n偏好「科幻、经济、历史」，常读书签 硬核、宇宙"
+    }
+  },
+  {
+    "id": "DEF-031",
+    "desc": "长期记忆按语义去重，不重复累积同一条",
+    "pass": true,
+    "evidence": {
+      "重复条目": []
+    }
+  }
+]

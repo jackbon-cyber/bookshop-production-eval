@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地配置（含大模型 API Key，切勿入库）
+.env
+.env.local
+
+# 运行时产物（向量库、封面缓存、SQLite 演示库、上传文件）
+fastapi-app/data/
+fastapi-app/files/cover/
+fastapi-app/files/image/
+.chroma_probe/
+!fastapi-app/data/.gitkeep
+
+# Node
+node_modules/
+dist/
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+
+# 测试探针产物（约 16MB 超大图，可用 python docs/testing/scripts_gen_testdata.py 重建）
+docs/testing/testdata/oversize.png
+docs/testing/shots/

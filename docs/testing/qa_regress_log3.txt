@@ -1,0 +1,40 @@
+﻿[PASS] BASE      admin/reader 鐧诲綍鍙敤锛圖EF-002 鎽樿鍖栧悗浠嶅彲鐧诲綍锛?           {"adminHttp": 200, "readerHttp": 200, "msg": "ok"}
+[PASS] DEF-001a  浠撳簱绀轰緥瀵嗛挜绂荤嚎浼€犵殑 admin token 琚嫆                     {"code": "401", "msg": "鐧诲綍宸插け鏁堬紝璇烽噸鏂扮櫥褰?}
+[PASS] DEF-001b  .env.example 鍗犱綅瀵嗛挜浼€犵殑 token 琚嫆                  {"code": "401", "msg": "鐧诲綍宸插け鏁堬紝璇烽噸鏂扮櫥褰?}
+[PASS] DEF-001c  鏈嶅姟绔嚜绛?token 姝ｅ父鏀捐                               {"username": "admin"}
+[PASS] DEF-002a  搴撳唴涓嶅啀鏈夋槑鏂囧彛浠?                                     {"闈?pbkdf2 琛屾暟": 0}
+[PASS] DEF-002b  鏂板绠＄悊鍛樹笉鍐嶅洖钀介粯璁ゅ彛浠?admin                            {"code": "400", "msg": "绠＄悊鍛樺瘑鐮佽嚦灏?6 浣?}
+[PASS] DEF-004   /agent/logs/all 鍖垮悕涓嶅彲鎷夐摼璺?                       {"runId": "d234f72a17394221", "code": "401", "msg": "闇€瑕佺鐞嗗憳鏉冮檺"}
+[PASS] DEF-004b  /agent/logs/all 绠＄悊鍛樺彲鎸?runId 鎷夊叏閾捐矾               {"runId": "d234f72a17394221", "code": "200", "鑺傜偣鏁?: 6, "鑺傜偣": ["supervisor", "profile", "supervisor", "retriever", "supervisor", "reviewer"]}
+[PASS] DEF-039   /chat/trend 鍖垮悕琚嫆                               {"code": "401", "msg": "闇€瑕佺鐞嗗憳鏉冮檺"}
+[PASS] DEF-039b  /chat/trend 绠＄悊鍛樿繑鍥炴暣娈垫棩鏈?                         {"澶╂暟": 7}
+[PASS] DEF-012c  /book/vector/stats 涓嶅啀鍖垮悕鍙                      {"code": "401"}
+[PASS] DEF-003   娓稿 A 鑳借鍒拌嚜宸憋紝娓稿 B / 鍖垮悕璇讳笉鍒帮紙浼氳瘽鎸?X-Visitor-Id 闅旂锛?  {"A鍛戒腑": true, "B涓插彿": false, "鍖垮悕涓插彿": false, "askMs": 23657}
+[PASS] DEF-006a  瓒婄晫璇勫垎/杩涘害琚?400 鎷掓敹                                {"code": "400", "msg": "璇勫垎涓嶈兘澶т簬 5"}
+[PASS] DEF-008   闈炴硶 bookId 璧?400 鑰屼笉鏄?500/Python 鏂囨湰              {"code": "400", "msg": "鍥句功ID涓嶅悎娉?}
+[PASS] DEF-006b  book#3 鍩虹嚎宸叉仮澶嶄负鍚堟硶鍖洪棿锛堝師 51.75锛?                    {"rating": 4.4, "ratingCount": 2780}
+[PASS] DEF-006c  鍥句功璇︽儏杈撳嚭 rating/userRating/userRatingCount 涓夊彛寰?  {"rating": 4.4, "ratingCount": 2781, "userRating": 4.5, "userRatingCount": 1}
+[PASS] DEF-030   鐭瘎鍚?HTML/瓒呴暱琚嫆鎴栨竻娲楋紝搴撻噷涓嶇暀鏍囩                        {"saveCode": "200", "saveMsg": "宸蹭繚瀛樺埌涔︽灦", "鍏ュ簱闀垮害": 120, "鍏ュ簱鍊?: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+[PASS] DEF-005   涔︽灦鍏抽敭璇嶈繃婊ゅ湪鍒嗛〉鍓嶏紝total 涓庡垪琛ㄤ竴鑷?                       {"total": 8, "鏈〉": 3, "pages": 3}
+[PASS] DEF-005b  甯﹀叧閿瘝鏃?total==鍛戒腑鏁?涓斾笉瓒呰繃 pageSize                 {"total": 1, "鏈〉": 1}
+[PASS] DEF-022   涔︽灦 KPI 鐢卞悗绔叏閲忓彛寰勮繑鍥烇紙total/avgRating/avgProgress/r {"total": 8, "avgRating": 4.59, "avgProgress": 58, "ratedCount": 7}
+[PASS] DEF-010   admin token 涓嶈兘褰撹鑰呰韩浠界敤涔︽灦鎺ュ彛                       {"code": "401", "msg": "璇ュ姛鑳介渶瑕佽鑰呰处鍙凤紝绠＄悊鍛樿处鍙蜂负鍙棰勮"}
+[PASS] DEF-017   /settings 鏆撮湶鏍￠獙闃堝€间緵鍓嶇瀵归綈                          {"minUsernameLen": 3, "minPasswordLen": 6, "planMaxDays": 60, "agentTimeout": null}
+[PASS] 鍏憡鍙ｅ緞      /notice/types 鍙綔涓哄敮涓€鏋氫妇婧愶紝闈炴硶绫诲瀷琚嫆銆佸悎娉曠被鍨嬪彲鍏ュ簱          {"types": ["鍏憡", "鍔熻兘", "娲诲姩", "杩愮淮", "绯荤粺", "缁存姢"], "鍚堟硶": "200", "闈炴硶": "400", "msg": "鍏憡绫诲瀷鍙兘鏄?鍏憡/鍔熻兘/娲诲姩/杩愮淮/绯荤粺/缁存姢"}
+[PASS] DEF-011   鐧藉悕鍗曞鐨?Origin 涓嶈繑鍥?allow-origin/credentials      {"evil": null}
+[PASS] DEF-011b  鐧藉悕鍗曞唴 Origin 绮剧‘鍥炴樉骞跺厑璁告惡甯﹀嚟璇?                       {"origin": "http://localhost:5173", "credentials": null}
+[PASS] DEF-012   涓婁紶鍥剧洰褰曚笉璧伴潤鎬佹寕杞斤紙鏃犵鍚嶅彇涓嶅埌鍘熷浘锛?                         {"path": "image/20261205/163135_570290c0.jpg", "http": 200, "code": "403"}
+[PASS] DEF-026   鏈煡璺緞杩斿洖缁熶竴鍝嶅簲浣撹€岄潪 FastAPI 榛樿 404 JSON              {"http": 404, "body": "{\"code\":\"404\",\"msg\":\"鎺ュ彛涓嶅瓨鍦╘",\"data\":null}"}
+[PASS] DEF-026b  闈炴硶璺緞鍙傛暟琚?400/404 鏀跺彛涓斿甫 msg                       {"code": "400", "msg": "鍙傛暟鏍￠獙澶辫触: path.book_id Input should be a valid integer, unable to parse string as an integer"}
+[PASS] DEF-013   plan.totalMinutes == 危task.minutes             {"planId": 27, "totalMinutes": 742, "浠诲姟鏁板拰": 742, "浠诲姟鏁?: 14, "days瀛楁": 14, "taskCount": 14, "generateCode": "200", "generateMsg": "ok"}
+[PASS] DEF-029   鏀瑰瘑璧扮粺涓€寮哄害绛栫暐锛? 浣嶆柊瀵嗙爜琚嫆锛?                           {"code": "400", "msg": "鏂板瘑鐮佽嚦灏?6 浣?}
+[PASS] DEF-029b  鏂板璇昏€呭急鍙ｄ护琚嫆                                      {"code": "400", "msg": "瀵嗙爜鑷冲皯 6 浣?}
+[PASS] DEF-028   鍚屼竴璐﹀彿杩炵画澶辫触鍚庝粠 401 閫掕繘鍒伴檺娴?429                       {"codes": ["401", "401", "401", "401", "401", "429"]}
+[PASS] DEF-027   /multimodal/upload 鎶ラ敊涓嶅洖鏄炬湇鍔″櫒缁濆璺緞                {"code": "400", "msg": "鍙傛暟鏍￠獙澶辫触: file Field required"}
+[PASS] DEF-035   鍥炵瓟缁欏嚭鐨勬帹鑽愬崱鐗囨暟 == 鐢ㄦ埛璇锋眰鐨勬湰鏁?                         {"intent": "recommend", "瑕?: 3, "鍗＄墖鏁?: 3, "涔︾洰": ["娌欎笜", "閾舵渤甯濆浗锛氬熀鍦?, "娴佹氮鍦扮悆"], "costMs": 63227, "鑺傜偣鏁?: 6, "answerHead": "涓轰綘绮鹃€?3 鏈笌銆婁笁浣撱€嬫皵璐ㄦ渶鎺ヨ繎鐨勭‖绉戝够锛屽潎涓哄畯澶у畤瀹欏彊浜嬩笌鎬濇兂鍐插嚮鍏煎鐨勭粡鍏镐箣浣滐細\n\n- **銆婃矙涓樸€?鈥?寮楀叞鍏?}
+[PASS] DEF-031   闀挎湡璁板繂鎸夎涔夊幓閲嶏紝涓嶉噸澶嶇疮绉悓涓€鏉?                            {"閲嶅鏉＄洰": []}
+
+宸叉竻鐞?qa_r_* 娴嬭瘯鏁版嵁涓庢湰娆＄敓鎴愮殑璁″垝
+
+== 鍥炲綊姹囨€? 35/35 閫氳繃 ==
+鏄庣粏鍐欏叆: E:\llm\bookshop\docs\testing\qa_regress_result.json

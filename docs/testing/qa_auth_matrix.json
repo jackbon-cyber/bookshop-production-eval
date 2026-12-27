@@ -1,0 +1,200 @@
+[
+  {
+    "api": "GET /book/selectPage?pageNum=1&pageSize=2",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /book/categories",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /book/vector/stats",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /notice/selectAll?limit=3",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /notice/selectPage?pageNum=1&pageSize=2",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /dashboard/overview",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/selectPage?pageNum=1&pageSize=2",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/admin/selectPage?pageNum=1&pageSize=2",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /llm/config",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /llm/status",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /agent/status",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /agent/stats?days=7",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /agent/logs?limit=2",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /agent/logs/all?runId=1",
+    "anon": "404",
+    "reader": "404",
+    "admin": "404"
+  },
+  {
+    "api": "GET /shelf/list",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /plan/list",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/profile",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/memory",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/stat",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /user/info",
+    "anon": "401",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /chat/history?pageNum=1&pageSize=2",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /chat/sessions?limit=3",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /chat/trend?days=7",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "GET /files/dirs",
+    "anon": "200",
+    "reader": "200",
+    "admin": "200"
+  },
+  {
+    "api": "POST /book/add",
+    "anon": "401",
+    "reader": "401",
+    "admin": "400"
+  },
+  {
+    "api": "POST /notice/add",
+    "anon": "401",
+    "reader": "401",
+    "admin": "400"
+  },
+  {
+    "api": "GET /prompt/list",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "GET /prompt/defaults",
+    "anon": "401",
+    "reader": "401",
+    "admin": "200"
+  },
+  {
+    "api": "POST /user/add",
+    "anon": "401",
+    "reader": "401",
+    "admin": "400"
+  },
+  {
+    "api": "POST /user/admin/add",
+    "anon": "401",
+    "reader": "401",
+    "admin": "400"
+  },
+  {
+    "api": "DELETE /notice/delete/999999",
+    "anon": "401",
+    "reader": "401",
+    "admin": "404"
+  },
+  {
+    "api": "DELETE /user/delete/999999",
+    "anon": "401",
+    "reader": "401",
+    "admin": "404"
+  },
+  {
+    "api": "DELETE /book/delete/999999",
+    "anon": "401",
+    "reader": "401",
+    "admin": "404"
+  }
+]

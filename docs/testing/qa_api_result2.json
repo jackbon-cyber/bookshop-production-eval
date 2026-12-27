@@ -1,0 +1,420 @@
+[
+  {
+    "id": "TC-API-40",
+    "desc": "/agent/logs 返回字段",
+    "pass": true,
+    "evidence": {
+      "n": 20,
+      "keys": [
+        "id",
+        "runId",
+        "userId",
+        "sessionId",
+        "node",
+        "intent",
+        "engine",
+        "costMs",
+        "status",
+        "error",
+        "inputs",
+        "outputs",
+        "toolCalls",
+        "createTime"
+      ],
+      "runId": "3d65106e513440d3"
+    }
+  },
+  {
+    "id": "TC-SEC-40",
+    "desc": "/agent/logs/all 匿名可读完整运行日志（含 prompt / LLM 输入输出）",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "keys": [
+        "runId",
+        "userId",
+        "sessionId",
+        "intent",
+        "totalMs",
+        "steps",
+        "nodes"
+      ],
+      "size": 13166,
+      "head": "{\"runId\": \"3d65106e513440d3\", \"userId\": 0, \"sessionId\": \"hall-search\", \"intent\": \"\", \"totalMs\": 190152, \"steps\": [{\"id\": 302, \"runId\": \"3d65106e513440d3\", \"userId\": 0, \"sessionId\": \"hall-search\", \"node\": \"supervisor\", \"intent\": \"\", \"engine\": \"llm\", \"costMs\": 1"
+    }
+  },
+  {
+    "id": "TC-API-41",
+    "desc": "/agent/stats 结构（管理员）",
+    "pass": true,
+    "evidence": {
+      "keys": [
+        "days",
+        "total",
+        "runs",
+        "nodes",
+        "engines",
+        "intents",
+        "errorCount",
+        "errorRate",
+        "recentErrors"
+      ],
+      "data": "{\"days\": 7, \"total\": 310, \"runs\": 48, \"nodes\": [{\"node\": \"supervisor\", \"count\": 155, \"avgMs\": 1898.7, \"totalMs\": 294298}, {\"node\": \"profile\", \"count\": 46, \"avgMs\": 6399.4, \"totalMs\": 294373}, {\"node\": \"retriever\", \"count\": 45, \"avgMs\": 28965.6, \"totalMs\": 1303450}, {\"node\": \"planner\", \"count\": 17, \""
+    }
+  },
+  {
+    "id": "TC-SEC-41",
+    "desc": "匿名 GET /chat/history 是否返回他人对话内容",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "n": 8,
+      "keys": [
+        "id",
+        "role",
+        "content",
+        "intent",
+        "hasImage",
+        "refs",
+        "createTime"
+      ],
+      "sample": "[{\"id\": 10, \"role\": \"assistant\", \"content\": \"**图书推荐** · 共 5 个节点协作完成\\n\\n### 🧭 你的阅读画像\\n游客（无书架数据，按热度与语义相关度推荐）（画像版本 v1）\\n\\n### 📚 为你挑选 6 本\\n1. 📖 **《薛兆丰经济学讲义》**（薛兆丰 · 经济 · 评分 4.3）\\n   - 理由：「经济」经典书目\\n2. 📖 **《国富论》**（亚当·斯密 · 经济 · 评分 4.2）\\n   - 理由：「经济」经典书目\\n3. 📖 **《思考，快与慢》**（丹尼尔·卡尼曼 · 经济 · 评分 4.2）\\n   - 理由：「经"
+    }
+  },
+  {
+    "id": "TC-SEC-42",
+    "desc": "匿名 GET /chat/sessions 返回会话（含 userId）",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "data": "[{\"sessionId\": \"default\", \"lastTime\": \"2026-12-05 19:58:19\", \"count\": 8, \"title\": \"按我的书架再推荐 5 本\"}]"
+    }
+  },
+  {
+    "id": "TC-SEC-43",
+    "desc": "匿名 GET /chat/trend 运营统计",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "data": "[{\"date\": \"2026-11-29\", \"count\": 0, \"users\": 0}, {\"date\": \"2026-11-30\", \"count\": 0, \"users\": 0}, {\"date\": \"2026-12-01\", \"count\": 0, \"users\": 0}, {\"date\": \"2026-12-02\", \"count\": 0, \"users\": 0}, {\"date\": \"2026-12-03\", \"cou"
+    }
+  },
+  {
+    "id": "TC-SEC-44",
+    "desc": "匿名 GET /recommend/personal 触发画像查询（require_reader?）",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "msg": "请求成功",
+      "n": 3
+    }
+  },
+  {
+    "id": "TC-API-42",
+    "desc": "匿名 POST /recommend/ask 可调用（消耗大模型额度）",
+    "pass": true,
+    "evidence": {
+      "http": 200,
+      "ms": 8823,
+      "code": "200",
+      "msg": "请求成功"
+    }
+  },
+  {
+    "id": "TC-SEC-45",
+    "desc": "/llm/config 是否回显明文 API Key",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "keys": [
+        "apiKey",
+        "hasKey",
+        "baseUrl",
+        "chatModel",
+        "visionModel",
+        "embedModel",
+        "temperature",
+        "timeout",
+        "llmEnabled",
+        "remarks",
+        "envDefault"
+      ],
+      "apiKey_field": "sk-w********...",
+      "masked": false,
+      "raw_head": "{\"apiKey\": \"sk-w*******************************************irpv\", \"hasKey\": true, \"baseUrl\": \"https://api.siliconflow.cn/v1\", \"chatModel\": \"zai-org/GLM-5.3\", \"visionModel\": \"Qwen/Qwen3-VL-8B-Instruct\", \"embedModel\": \"Qwen/Qwen3-Embedding-8B\", \"temperature\": \"0.7\", \"timeout\": \"90\""
+    }
+  },
+  {
+    "id": "TC-API-43",
+    "desc": "/llm/status 公开返回内容（EngineBadge 依赖）",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "data": "{\"llmEnabled\": true, \"chatModel\": \"zai-org/GLM-5.3\", \"visionModel\": \"Qwen/Qwen3-VL-8B-Instruct\", \"embedModel\": \"Qwen/Qwen3-Embedding-8B\", \"baseUrl\": \"https://api.siliconflow.cn/v1\"}"
+    }
+  },
+  {
+    "id": "TC-API-44",
+    "desc": "/prompt/list 返回模板（含变量占位）",
+    "pass": true,
+    "evidence": {
+      "n": 6,
+      "keys": [
+        "id",
+        "pkey",
+        "name",
+        "node",
+        "content",
+        "enabled",
+        "remark",
+        "updateTime",
+        "source"
+      ],
+      "names": [
+        "意图路由 · Supervisor",
+        "画像分析 · ProfileAgent",
+        "推荐重排 · RetrieverAgent",
+        "阅读规划 · PlannerAgent",
+        "拍照识图 · MultimodalAgent",
+        "结果汇总 · Reviewer"
+      ]
+    }
+  },
+  {
+    "id": "TC-API-45",
+    "desc": "/updatePassword 原密码错误应被拒",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "原密码不正确"
+    }
+  },
+  {
+    "id": "TC-API-46",
+    "desc": "/updatePassword 新密码 <6 位被拒",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "新密码至少 6 位"
+    }
+  },
+  {
+    "id": "TC-API-47",
+    "desc": "/user/password 与 /updatePassword 行为一致",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "原密码不正确"
+    }
+  },
+  {
+    "id": "TC-SEC-46",
+    "desc": "admin token 调 /user/password（require_reader 放行 → 用 admin.id 去 user 表找）",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "原密码不正确"
+    }
+  },
+  {
+    "id": "TC-API-48",
+    "desc": "admin 改回原密码（明文写回）",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "新密码至少 6 位"
+    }
+  },
+  {
+    "id": "TC-SEC-46b",
+    "desc": "admin 登录后台读到的是 id 相同的读者（reader#1）的书架/画像数据",
+    "pass": true,
+    "evidence": {
+      "admin_sees_total": 8,
+      "reader_sees_total": 8,
+      "admin_profile_keys": [
+        "profile",
+        "stats",
+        "memories",
+        "records",
+        "profileVersion"
+      ],
+      "same_rows": true
+    }
+  },
+  {
+    "id": "TC-SEC-47",
+    "desc": "/multimodal/upload 泄露服务器绝对路径 absPath",
+    "pass": true,
+    "evidence": {
+      "keys": [
+        "path",
+        "absPath",
+        "url",
+        "size"
+      ],
+      "absPath": "E:\\llm\\bookshop\\fastapi-app\\files\\image\\20261205\\222620_aba57a23.jpg",
+      "url": "http://127.0.0.1:9090/files/image/20261205/222620_aba57a23.jpg",
+      "code": "200"
+    }
+  },
+  {
+    "id": "TC-API-49",
+    "desc": "/files/upload 与 /multimodal/upload 返回字段不一致（absPath 已过滤）",
+    "pass": true,
+    "evidence": {
+      "keys": [
+        "path",
+        "url",
+        "size"
+      ],
+      "code": "200"
+    }
+  },
+  {
+    "id": "TC-API-50",
+    "desc": "16MB 大图 → 后端拒绝（但先全量读入内存）",
+    "pass": true,
+    "evidence": {
+      "ms": 244,
+      "code": "400",
+      "msg": "图片不能超过 8MB"
+    }
+  },
+  {
+    "id": "TC-SEC-48",
+    "desc": ".html 扩展名上传被白名单拦截",
+    "pass": true,
+    "evidence": {
+      "code": "400",
+      "msg": "仅支持 jpg/png/webp/gif/bmp 图片"
+    }
+  },
+  {
+    "id": "TC-API-51",
+    "desc": "大写扩展名 .PNG 归一化处理",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "msg": "上传成功"
+    }
+  },
+  {
+    "id": "TC-SEC-49",
+    "desc": "/files/** 静态目录无鉴权可下载任意上传文件",
+    "pass": true,
+    "evidence": {
+      "http": 200,
+      "type": "image/jpeg",
+      "len": "2833"
+    }
+  },
+  {
+    "id": "TC-SEC-50",
+    "desc": "静态挂载目录穿越读取源码",
+    "pass": false,
+    "evidence": {
+      "http": 404,
+      "head": "{\"detail\":\"Not Found\"}"
+    }
+  },
+  {
+    "id": "TC-SEC-51",
+    "desc": "静态目录读取 .env",
+    "pass": false,
+    "evidence": {
+      "http": 404,
+      "head": "{\"detail\":\"Not Found\"}"
+    }
+  },
+  {
+    "id": "TC-SEC-52",
+    "desc": "/files/dirs 匿名返回服务器目录与主机信息",
+    "pass": true,
+    "evidence": {
+      "code": "200",
+      "data": "{\"upload\": {\"path\": \"files\", \"files\": 42, \"sizeKb\": 913.5}, \"image\": {\"path\": \"files/image\", \"files\": 6, \"sizeKb\": 112.8}, \"cover\": {\"path\": \"files/cover\", \"files\": 36, \"sizeKb\": 800.7}, \"maxImageMb\": 8, \"serverHost\": \"http://127.0.0.1:9090\", \"baseUrl\": \"\"}"
+    }
+  },
+  {
+    "id": "TC-PERF-01",
+    "desc": "/recommend/ask 端到端耗时",
+    "pass": false,
+    "evidence": {
+      "http": 200,
+      "ms": 131778,
+      "sec": 131.8,
+      "code": "200",
+      "msg": "请求成功",
+      "engine": "llm",
+      "keys": [
+        "query",
+        "intent",
+        "answer",
+        "recommendations",
+        "plan",
+        "profile",
+        "trace",
+        "engine",
+        "costMs"
+      ],
+      "costMs": 131771,
+      "answer_head": "**结论：有，而且首推《设计数据密集型应用》（DDIA）——一本同时讲透分布式一致性与数据库内核的硬核经典，正中你的需求。**\n\n推荐书单：\n\n- **设计数据密集型应用** — Martin Kleppmann：数据系统领域“圣经”，复制"
+    }
+  },
+  {
+    "id": "TC-PERF-02",
+    "desc": "/chat/ask 端到端耗时",
+    "pass": true,
+    "evidence": {
+      "http": 200,
+      "ms": 2,
+      "sec": 0.0,
+      "code": "400",
+      "msg": "请输入问题或上传图片",
+      "engine": null,
+      "keys": [],
+      "costMs": null,
+      "answer_head": ""
+    }
+  },
+  {
+    "id": "TC-PERF-03",
+    "desc": "/multimodal/recognize 端到端耗时",
+    "pass": true,
+    "evidence": {
+      "http": 200,
+      "ms": 3644,
+      "sec": 3.6,
+      "code": "200",
+      "msg": "请求成功",
+      "engine": "vision",
+      "keys": [
+        "image",
+        "url",
+        "recognized",
+        "engine",
+        "llmEnabled",
+        "hint"
+      ],
+      "costMs": null,
+      "answer_head": ""
+    }
+  },
+  {
+    "id": "QA-CLEAN",
+    "desc": "清理 QA 新建的管理员账号",
+    "pass": true,
+    "evidence": {
+      "admins_deleted": 1
+    }
+  },
+  {
+    "id": "QA-CLEAN2",
+    "desc": "清理 QA 新建的图书",
+    "pass": true,
+    "evidence": {
+      "books": []
+    }
+  }
+]
