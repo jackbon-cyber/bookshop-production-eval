@@ -32,3 +32,6 @@ docs/testing/shots/
 
 # 本机自签 TLS 证书（禁止提交私钥）
 deploy/certs/
+
+# 本地演示服务运行日志
+_server*.err
