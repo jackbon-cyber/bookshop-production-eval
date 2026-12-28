@@ -8,6 +8,7 @@ venv/
 .env
 .env.local
 
+
 # 运行时产物（向量库、封面缓存、SQLite 演示库、上传文件）
 fastapi-app/data/
 fastapi-app/files/cover/
@@ -28,3 +29,6 @@ Thumbs.db
 # 测试探针产物（约 16MB 超大图，可用 python docs/testing/scripts_gen_testdata.py 重建）
 docs/testing/testdata/oversize.png
 docs/testing/shots/
+
+# 本机自签 TLS 证书（禁止提交私钥）
+deploy/certs/
