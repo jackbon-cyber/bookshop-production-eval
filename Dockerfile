@@ -20,6 +20,7 @@ RUN pip install --no-cache-dir -r requirements.lock
 COPY fastapi-app/ /app/
 COPY --from=frontend /build/vue/dist /app/web/dist
 COPY recommendation_system.sql /app/recommendation_system.sql
+COPY fastapi-app/sql/book_system.sql /app/book_system.sql
 RUN chmod +x /app/deploy/entrypoint.sh
 EXPOSE 9090
 ENTRYPOINT ["/app/deploy/entrypoint.sh"]

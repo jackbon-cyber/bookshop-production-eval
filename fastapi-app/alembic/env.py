@@ -23,6 +23,9 @@ CONFIG_URL = config.get_main_option("sqlalchemy.url") or settings.DB_URL
 CONFIG_URL = CONFIG_URL.replace("\\", "/")
 if CONFIG_URL.startswith("sqlite://D:/"):
     CONFIG_URL = "sqlite:///D:/" + CONFIG_URL[len("sqlite://D:/"):]
+# 依赖锁文件只含 PyMySQL，故 MySQL 显式指定 pymysql 驱动，避免默认 MySQLdb 缺失。
+if CONFIG_URL.startswith("mysql://"):
+    CONFIG_URL = "mysql+pymysql://" + CONFIG_URL[len("mysql://"):]
 config.set_main_option("sqlalchemy.url", CONFIG_URL)
 
 

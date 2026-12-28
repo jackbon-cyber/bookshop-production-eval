@@ -43,8 +43,10 @@ def _env_float(key: str, default: float) -> float:
 
 
 # ---------------------------------------------------------------- 数据库
-DB_ENGINE = _env("DB_ENGINE", "tortoise.backends.mysql")
-DB_IS_SQLITE = "sqlite" in DB_ENGINE
+# 兼容历史写法 tortoise.backends.mysql/sqlite：归一为 Tortoise 要求的 DSN scheme（mysql/sqlite）。
+_ENGINE_RAW = _env("DB_ENGINE", "mysql")
+DB_ENGINE = _ENGINE_RAW.rsplit(".", 1)[-1]
+DB_IS_SQLITE = DB_ENGINE == "sqlite"
 DB_HOST = _env("DB_HOST", "localhost")
 DB_PORT = _env_int("DB_PORT", 3306)
 DB_NAME = _env("DB_NAME", "data/demo.sqlite3" if DB_IS_SQLITE else "recommendation_system")

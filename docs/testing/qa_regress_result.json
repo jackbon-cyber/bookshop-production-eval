@@ -57,7 +57,7 @@
     "desc": "/agent/logs/all 匿名不可拉链路",
     "pass": true,
     "evidence": {
-      "runId": "a9f4e96037864dcb",
+      "runId": "2db3337f8d944ec7",
       "code": "401",
       "msg": "需要管理员权限"
     }
@@ -67,12 +67,12 @@
     "desc": "/agent/logs/all 管理员可按 runId 拉全链路",
     "pass": true,
     "evidence": {
-      "runId": "a9f4e96037864dcb",
+      "runId": "2db3337f8d944ec7",
       "code": "200",
       "节点数": 6,
       "节点": [
         "supervisor",
-        "multimodal",
+        "profile",
         "supervisor",
         "retriever",
         "supervisor",
@@ -113,7 +113,7 @@
       "A命中": true,
       "B串号": false,
       "匿名串号": false,
-      "askMs": 584
+      "askMs": 527
     }
   },
   {
@@ -283,7 +283,7 @@
     "desc": "plan.totalMinutes == Σtask.minutes",
     "pass": true,
     "evidence": {
-      "planId": 12,
+      "planId": 14,
       "totalMinutes": 560,
       "任务数和": 560,
       "任务数": 28,
@@ -348,7 +348,7 @@
         "资治通鉴（精选本）",
         "三体"
       ],
-      "costMs": 1038,
+      "costMs": 2126,
       "节点数": 6,
       "answerHead": "**图书推荐** · 共 5 个节点协作完成\n\n### 🧭 你的阅读画像\n偏好「科幻、经济、历史」，常读书签 硬核、宇宙"
     }

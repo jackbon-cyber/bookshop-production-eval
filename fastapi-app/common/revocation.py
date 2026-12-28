@@ -37,7 +37,7 @@ async def is_revoked(payload: dict | None) -> bool:
     for row in anchors:
         if not row.token_nonce.startswith(PRINCIPAL_ANCHOR_PREFIX):
             continue
-        if int(row.created_at.timestamp()) > issued_at:
+        if int(row.created_at.timestamp()) >= issued_at:
             return True
     return False
 
@@ -61,10 +61,15 @@ async def revoke_token(payload: dict | None) -> bool:
 
 
 async def revoke_principal(role: str, user_id: int) -> int:
-    """吊销指定主体在该时刻之前签发的全部 token（改密/停用调用）"""
+    """吊销指定主体在该时刻及之前签发的全部 token（改密/停用调用）。
+
+    **为什么用 >=**：token 的 iat 只精确到秒，若改密与签发发生在同一秒，
+    严格大于会漏掉旧 token；改为 >= 并在同秒锚点后附加序列计数，保证同秒多次吊销各自独立。
+    """
     now = int(time.time())
-    # 锚点 nonce 截断到 32 字符并保持唯一性
-    anchor = f"{PRINCIPAL_ANCHOR_PREFIX}{role}:{user_id}:{now}"[:32]
+    prefix = f"{PRINCIPAL_ANCHOR_PREFIX}{role}:{user_id}:{now}"[:30]
+    same_second = await TokenRevocation.filter(token_nonce__startswith=prefix).count()
+    anchor = f"{prefix}:{same_second}"[:32]
     await TokenRevocation.get_or_create(
         token_nonce=anchor,
         defaults={
