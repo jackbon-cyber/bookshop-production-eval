@@ -29,3 +29,9 @@
 
 ## 后续 P2（未纳入本次）
 Redis 外化限流/Checkpointer、向量库服务化、对象存储与多实例扩容。
+
+## 未完成 / 未达标项标记
+详见 [`docs/PRODUCTION_STATUS.md`](docs/PRODUCTION_STATUS.md) 的 U1–U8 清单：
+性能压测未达标（~4 RPS、p95 10–15s）、单机不可横向扩容、公网域名与正式 CA 证书、
+备份定时化与异地存储、外部监控告警、LLM 嵌入模型与成本护栏、冒烟夹具对真实 LLM 模式的兼容、安全评审/渗透测试。
+以上均为 **NOT DONE / PARTIAL**，不可宣称已达到对外 SaaS 或高并发生产级。

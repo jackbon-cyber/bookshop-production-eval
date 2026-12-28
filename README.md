@@ -10,8 +10,8 @@
 
 ---
 
-> **生产就绪度结论**：本项目**尚未达到生产级标准**，定位为「功能完整、已知安全漏洞修复较扎实的教学/演示/内部原型」。
-> 详见 [`docs/PRODUCTION_ASSESSMENT.md`](docs/PRODUCTION_ASSESSMENT.md)；部署步骤见 [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md)；
+> **生产就绪度结论（最新，2026-12-28）**：已通过真实 MySQL 8 容器、真实 LLM、自签 TLS、备份恢复与故障注入实测，达到**单机可运维生产基线**；**尚未达到对外 SaaS / 高并发 / 高可用生产级**，8 项未完成或未达标项（U1–U8，含性能 ~4 RPS、单实例不可扩容、公网证书/安全评审）显式标记于 [`docs/PRODUCTION_STATUS.md`](docs/PRODUCTION_STATUS.md)。
+> 历史初始评估见 [`docs/PRODUCTION_ASSESSMENT.md`](docs/PRODUCTION_ASSESSMENT.md)；部署步骤见 [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md)；
 > 架构梳理见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)；整改路线见 [`docs/REMEDIATION_PLAN.md`](docs/REMEDIATION_PLAN.md)。
 
 ---
