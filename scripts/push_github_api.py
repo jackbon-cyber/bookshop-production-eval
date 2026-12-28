@@ -56,27 +56,38 @@ def main():
     base_tree_sha = base_commit["tree"]["sha"]
     local_head = git("rev-parse", "HEAD")
 
-    # 计算本地 HEAD 与远端基线树之间的差异文件
-    # 远端基线提交可能不在本地 shallow clone 中，改为对比本地 parent 提交。
-    local_parent = git("rev-parse", f"{local_head}^")
-    changed = git("diff", "--name-status", local_parent, local_head).splitlines()
-    tree_entries = []
-    deleted = []
-    for line in changed:
-        parts = line.split("\t")
-        status, path = parts[0], parts[-1]
-        if status.startswith("D"):
-            deleted.append(path)
+    local_head = git("rev-parse", "HEAD")
+
+    # 对比远端基线树与本地 HEAD 树，确保所有本地改动（含多个提交）都同步。
+    # 远端基线可能不在本地提交历史中，因此直接比较两棵完整树。
+    remote_tree = api("GET", f"/repos/{OWNER}/{REPO}/git/trees/{base_tree_sha}?recursive=1")
+    remote_files = {
+        item["path"]: item["sha"]
+        for item in remote_tree.get("tree", [])
+        if item.get("type") == "blob"
+    }
+    local_tree_lines = git("ls-tree", "-r", "-z", local_head).split("\0")
+    local_files = {}
+    for line in local_tree_lines:
+        if not line:
             continue
-        content = subprocess.check_output(["git", "show", f"{local_head}:{path}"])
+        meta, path = line.split("\t", 1)
+        mode, _, sha = meta.split(" ")
+        local_files[path] = (mode, sha)
+
+    tree_entries = []
+    for path, (mode, sha) in local_files.items():
+        if remote_files.get(path) == sha:
+            continue
+        content = subprocess.check_output(["git", "cat-file", "blob", sha])
         blob = api("POST", f"/repos/{OWNER}/{REPO}/git/blobs", {
             "content": base64.b64encode(content).decode("ascii"),
             "encoding": "base64",
         })
-        mode = "100755" if git("ls-tree", local_head, "--", path).startswith("100755") else "100644"
         tree_entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
 
-    for path in deleted:
+    # 本地已删除但远端仍存在的文件，显式置空 SHA 以删除
+    for path in sorted(set(remote_files) - set(local_files)):
         tree_entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
 
     tree = api("POST", f"/repos/{OWNER}/{REPO}/git/trees", {
@@ -84,7 +95,20 @@ def main():
         "tree": tree_entries,
     }) if tree_entries else {"sha": base_tree_sha}
 
-    msg = git("log", "-1", "--pretty=%B", local_head)
+    # 汇总本地相对远端基线的全部提交信息，避免丢失中间提交说明
+    base_commit_in_local = None
+    try:
+        git("merge-base", "--is-ancestor", base_commit_sha, local_head)
+        base_commit_in_local = base_commit_sha
+    except subprocess.CalledProcessError:
+        pass
+    if base_commit_in_local:
+        msg = git("log", "--format=%h %s", f"{base_commit_in_local}..{local_head}")
+        if not msg:
+            print("Already up to date")
+            return
+    else:
+        msg = git("log", "-1", "--pretty=%B", local_head)
     commit = api("POST", f"/repos/{OWNER}/{REPO}/git/commits", {
         "message": msg,
         "tree": tree["sha"],
